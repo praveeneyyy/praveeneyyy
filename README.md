@@ -149,3 +149,10 @@ Inside the app: draggable windows, a Start menu, 15 curated projects, searchable
 
 <sub>An original developer portfolio inspired by the Windows XP aesthetic. Not affiliated with Microsoft. Live WebGL runs only in the linked site, not inside GitHub Markdown.</sub>
 </div>
+
+## Portfolio links
+
+- [Interactive desktop](https://praveen-os-2.vercel.app)
+- [Professional portfolio](https://www.praveen.org)
+
+The GitHub profile and the separate 3D portfolio are independent projects. For the desktop implementation, use the existing development and build instructions below.

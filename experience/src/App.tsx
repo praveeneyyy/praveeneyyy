@@ -1,123 +1,134 @@
-import React, { Suspense, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Float, OrbitControls, Stars } from '@react-three/drei';
-import { Github, Linkedin, Mail, Folder, Monitor, Cpu, X, Minus, Maximize2, ExternalLink, Power, Menu, RotateCcw } from 'lucide-react';
-import { NeuralStructure } from './components/NeuralStructure';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ExternalLink, X, Minus, Maximize2, RotateCcw, Power, Github, Mail, Linkedin, Search, LayoutGrid, List, Settings as SettingsIcon } from 'lucide-react';
+import { projects, categories, filterProjects, type Project } from './data/projects';
+const ThreeScene = lazy(() => import('./scenes/ThreeScene'));
 
-type WindowId = 'about' | 'projects' | 'skills' | '3d' | 'connect';
-type WindowState = { id: WindowId; x: number; y: number; minimized: boolean; z: number };
-const links = [
-  { title: 'VIRELO', category: 'Media engineering', href: 'https://github.com/praveeneyyy/virelo' },
-  { title: 'Missing Person AI', category: 'Computer vision', href: 'https://github.com/praveeneyyy/missing-person' },
-  { title: 'Clickity Click', category: 'Interactive photobooth', href: 'https://github.com/praveeneyyy/clickity-click' },
-  { title: 'JARVIS AI', category: 'Assistant experiments', href: 'https://github.com/praveeneyyy/Jarvis-Ai' },
-  { title: 'ORION 1.0', category: 'Hackathon platform', href: 'https://github.com/praveeneyyy/orion-1.0' },
-  { title: 'Gesture Mouse', category: 'Hands-free input', href: 'https://github.com/praveeneyyy/gesture-controlled-mouse' }
-];
-const titles: Record<WindowId,string> = {
-  about: 'My Computer — About Praveen',
-  projects: 'My Documents — Projects',
-  skills: 'Control Panel — Developer Tools',
-  '3d': '3D Explorer — Interactive Objects',
-  connect: 'Network Connections — Contact'
-};
-function XPObjects() {
-  return <>
-    <ambientLight intensity={1.15}/>
-    <directionalLight position={[5,7,5]} intensity={2.4} color="#fff6d8"/>
-    <pointLight position={[-4,2,2]} color="#6abeff" intensity={2.0}/>
-    <Stars radius={50} depth={40} count={110} factor={1.5} fade speed={0.3}/>
-    <Float speed={1.1} rotationIntensity={0.5} floatIntensity={0.55}>
-      <mesh position={[-1.15,0,0]} rotation={[0.3,0.4,0.1]}>
-        <boxGeometry args={[1.35,1.35,1.35]}/>
-        <meshPhysicalMaterial color="#1688f5" metalness={0.2} roughness={0.16} clearcoat={1}/>
-      </mesh>
-      <mesh position={[-1.15,0,0]} scale={1.015}>
-        <boxGeometry args={[1.35,1.35,1.35]}/>
-        <meshBasicMaterial color="#b2f4ff" wireframe transparent opacity={0.35}/>
-      </mesh>
-    </Float>
-    <Float speed={1.5} rotationIntensity={0.7} floatIntensity={0.5}>
-      <mesh position={[1.05,0.35,0.2]} rotation={[0.4,0,0.2]}>
-        <icosahedronGeometry args={[0.92,0]}/>
-        <meshPhysicalMaterial color="#43c45b" roughness={0.18} metalness={0.22} clearcoat={1}/>
-      </mesh>
-    </Float>
-    <Float speed={1.2} rotationIntensity={0.6} floatIntensity={0.6}>
-      <mesh position={[0.15,-1.1,0.8]} rotation={[0.4,0.2,0]}>
-        <torusGeometry args={[0.58,0.19,24,70]}/>
-        <meshStandardMaterial color="#f7a335" metalness={0.55} roughness={0.18}/>
-      </mesh>
-    </Float>
-    <OrbitControls makeDefault enablePan={false} minDistance={3} maxDistance={8} autoRotate autoRotateSpeed={0.55}/>
-  </>;
+type WindowId = 'about'|'projects'|'ai-lab'|'three'|'skills'|'activity'|'contact'|'terminal'|'settings'|'recycle';
+type Theme = 'luna'|'olive'|'silver'|'dark';
+type Quality = 'low'|'medium'|'high';
+type WindowState = {id:WindowId;x:number;y:number;z:number;minimized:boolean;maximized:boolean};
+const names:Record<WindowId,string>={about:'My Computer — About',projects:'My Documents — Projects','ai-lab':'AI Laboratory',three:'3D Explorer',skills:'Control Panel — Developer Tools',activity:'GitHub Activity',contact:'Network Connections',terminal:'Command Prompt',settings:'Display Properties',recycle:'Recycle Bin — Experiments'};
+const icons:Record<WindowId,string>={about:'💻',projects:'📁','ai-lab':'🧠',three:'🧊',skills:'⚙️',activity:'📊',contact:'🌐',terminal:'⌨️',settings:'🎨',recycle:'🗑️'};
+const allWindows:WindowId[]=['about','projects','ai-lab','three','skills','activity','contact','terminal','settings','recycle'];
+const themes:Theme[]=['luna','olive','silver','dark'];
+function stored<T>(name:string,fallback:T):T {try{const raw=localStorage.getItem('praveen-os-'+name);return raw?JSON.parse(raw) as T:fallback}catch{return fallback}}
+const link=(url:string,text:string)=> <a href={url} target="_blank" rel="noopener noreferrer" className="xp-link">{text} <ExternalLink size={13}/></a>;
+
+function ProjectExplorer({onSelect}:{onSelect:(p:Project)=>void}){
+ const [query,setQuery]=useState('');
+ const [category,setCategory]=useState<string>('All');
+ const [sort,setSort]=useState('Featured');
+ const [view,setView]=useState<'grid'|'list'>('grid');
+ const items=useMemo(()=>filterProjects(query,category,sort),[query,category,sort]);
+ return <div className="xp-project-explorer">
+  <div className="xp-toolbar"><label className="xp-search"><Search size={15}/><input aria-label="Search projects" placeholder="Search projects, tools, or categories" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+   <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select>
+   <select aria-label="Sort projects" value={sort} onChange={e=>setSort(e.target.value)}>{['Featured','Newest','Name'].map(c=><option key={c}>{c}</option>)}</select>
+   <button aria-label="Grid view" aria-pressed={view==='grid'} onClick={()=>setView('grid')}><LayoutGrid size={17}/></button>
+   <button aria-label="List view" aria-pressed={view==='list'} onClick={()=>setView('list')}><List size={17}/></button>
+  </div>
+  <p className="xp-resultcount">{items.length} applications · Select an application to open its project details.</p>
+  <div className={view==='grid'?'xp-projectgrid':'xp-projectlist'}>{items.map(p=><button key={p.id} className="xp-projectcard" onClick={()=>onSelect(p)}>
+  <span className="xp-projectart">{p.artifact==='nodes'?'🧠':p.artifact==='vision'?'🔎':p.artifact==='atlas'?'🫀':p.artifact==='media'?'📀':p.artifact==='flow'?'📋':p.artifact==='orbit'?'🚀':p.artifact==='browser'?'🌐':'🖥️'}</span>
+  <span className="xp-projectcopy"><b>{p.name}</b><small>{p.category} · {p.status}</small><span>{p.summary}</span></span></button>)}</div>
+  {items.length===0&&<p role="status">No projects match your search. Try another term or category.</p>}
+ </div>;
 }
-function Scene({style}: {style?:React.CSSProperties}) {
-  return <div style={style} className="xp-three">
-    <Suspense fallback={<span className="scene-fallback">Loading 3D objects…</span>}>
-      <Canvas dpr={[1,1.5]} camera={{position:[0,0,5.5],fov:45}} gl={{antialias:true}}>
-        <XPObjects/>
-      </Canvas>
-    </Suspense>
-    <span className="scene-hint">Drag to rotate · Scroll to zoom</span>
-  </div>;
+function ProjectDetail({project,sceneProps}:{project:Project;sceneProps:{quality:Quality;paused:boolean;autoRotate:boolean;reducedMotion:boolean}}){
+ return <div className="xp-detail"><div className="xp-detailintro"><div><span className="xp-section-label">{project.category} / SELECTED APPLICATION</span><h2>{project.name}</h2><p>{project.summary}</p></div><span className="xp-pill">{project.status}</span></div>
+ <Suspense fallback={<div className="scene-unavailable">Loading 3D visualization…</div>}><ThreeScene project={project} {...sceneProps}/></Suspense>
+ <h3>Engineering problem</h3><p>{project.challenge}</p><h3>Implementation focus</h3><p>{project.engineering}</p>
+ <h3>Technology</h3><div className="xp-tags">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
+ <div className="xp-actions">{link(project.repo,'Explore source code')}{project.demo&&<span className="xp-demo-note">Documented demo (availability not independently verified): {link(project.demo,'Open demo')}</span>}</div>
+ </div>;
 }
-const icon: Record<WindowId,string> = {about:'💻',projects:'📁',skills:'⚙️','3d':'🧊',connect:'🌐'};
-export const App:React.FC = () => {
-  const [windows,setWindows] = useState<WindowState[]>([{id:'about',x:120,y:66,minimized:false,z:1}]);
-  const [menu,setMenu] = useState(false);
-  const [nextZ,setNextZ] = useState(2);
-  const [clock,setClock] = useState(() => new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
-  React.useEffect(()=>{const t=window.setInterval(()=>setClock(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})),30000);return()=>window.clearInterval(t)},[]);
-  const open=(id:WindowId)=>{
-    setWindows(old=>old.some(w=>w.id===id)?old.map(w=>w.id===id?{...w,minimized:false,z:nextZ}:w):[...old,{id,x:Math.min(70+old.length*34,240),y:Math.min(52+old.length*28,155),minimized:false,z:nextZ}]);
-    setNextZ(n=>n+1);setMenu(false);
-  };
-  const focus=(id:WindowId)=>{setWindows(old=>old.map(w=>w.id===id?{...w,z:nextZ}:w));setNextZ(n=>n+1)};
-  const close=(id:WindowId)=>setWindows(old=>old.filter(w=>w.id!==id));
-  const minimize=(id:WindowId)=>setWindows(old=>old.map(w=>w.id===id?{...w,minimized:true}:w));
-  const toggle=(id:WindowId)=>{const w=windows.find(w=>w.id===id);if(!w||w.minimized)open(id);else focus(id)};
-  const startDrag=(e:React.PointerEvent<HTMLDivElement>,id:WindowId)=>{
-    if((e.target as HTMLElement).closest('button'))return;
-    const w=windows.find(w=>w.id===id);if(!w)return;
-    focus(id);
-    const sx=e.clientX,sy=e.clientY,ox=w.x,oy=w.y;
-    const move=(ev:PointerEvent)=>setWindows(old=>old.map(item=>item.id===id?{...item,x:Math.max(0,Math.min(ox+ev.clientX-sx,window.innerWidth-80)),y:Math.max(0,Math.min(oy+ev.clientY-sy,window.innerHeight-110))}:item));
-    const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)};
-    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);
-  };
-  function renderContent(id:WindowId){
-    switch(id){
-      case 'about':return <div className="xp-about"><div className="xp-infoheading">Welcome to Praveen OS</div><h1>S Praveen Kumar</h1><p className="xp-subtitle">AI Systems Engineer in the Making · Backend Architect · Infrastructure Thinker</p><p>Computer Science & Engineering student (2024–2028) at Sathyabama Institute of Science and Technology, Chennai.</p><p>I build AI agents, backend systems, computer-vision tools and interactive products, with an emphasis on useful software and thoughtful design.</p><p><strong>Community:</strong> Cluster Coordinator, Microsoft Club — SIST.</p><div className="xp-actions"><button onClick={()=>open('projects')}>📁 View projects</button><button onClick={()=>open('3d')}>🧊 3D Explorer</button></div></div>;
-      case 'projects':return <div className="xp-files">{links.map((p,i)=><a key={p.href} className="xp-file" href={p.href} target="_blank" rel="noopener noreferrer"><span className="file-icon">{['📀','🔎','📷','🤖','🚀','🖱️'][i]}</span><span><b>{p.title}</b><small>{p.category}</small></span><ExternalLink size={15}/></a>)}</div>;
-      case 'skills':return <div className="xp-settings">{[['Programming','Python, Java, C, JavaScript, TypeScript'],['AI & ML','PyTorch, TensorFlow, OpenCV, LangChain, LangGraph, RAG'],['Frontend','React, Next.js, Tailwind, Three.js'],['Backend','FastAPI, Flask, Node.js, Express'],['Data & Cloud','PostgreSQL, MongoDB, Docker, Vercel']].map(([k,v])=><div className="xp-setting" key={k}><div className="setting-gear">⚙</div><span><b>{k}</b><small>{v}</small></span></div>)}</div>;
-      case '3d':return <div className="xp-explorer"><p>Interactive 3D desktop toys built with React Three Fiber. Drag to rotate, scroll to zoom.</p><Scene style={{height:320}}/><div className="xp-actions"><button onClick={()=>open('projects')}>Explore engineering projects</button></div></div>;
-      case 'connect':return <div className="xp-connect"><h2>Network Connections</h2><p>Explore my work or start a conversation.</p><a href="https://github.com/praveeneyyy" target="_blank" rel="noopener noreferrer"><Github size={20}/> GitHub ↗</a><a href="https://linkedin.com/in/praveenkumar2212" target="_blank" rel="noopener noreferrer"><Linkedin size={20}/> LinkedIn ↗</a><a href="mailto:praveensky2006@gmail.com"><Mail size={20}/> Email ↗</a></div>;
-    }
-  }
-  return <div className="xp-desktop" onClick={()=>menu&&setMenu(false)}>
-    <div className="xp-cloud cloud-a"/><div className="xp-cloud cloud-b"/>
-    <div className="xp-hill hill-back"/><div className="xp-hill hill-front"/>
-    <div className="xp-shortcuts">
-      {(['about','projects','skills','3d','connect'] as WindowId[]).map(id=><button key={id} className="xp-shortcut" onDoubleClick={()=>open(id)} onClick={()=>open(id)}><span>{icon[id]}</span><small>{id==='about'?'My Computer':id==='projects'?'My Documents':id==='skills'?'Control Panel':id==='3d'?'3D Explorer':'Network'}</small></button>)}
-    </div>
-    <div className="xp-floating-scene" aria-hidden="true"><Scene/></div>
-    {windows.filter(w=>!w.minimized).map(w=><section key={w.id} className="xp-window" style={{left:w.x,top:w.y,zIndex:w.z}} onPointerDown={()=>focus(w.id)} aria-label={titles[w.id]}>
-      <div className="xp-titlebar" onPointerDown={e=>startDrag(e,w.id)}><span>{icon[w.id]} {titles[w.id]}</span><div className="xp-windowcontrols"><button aria-label="Minimize" onClick={()=>minimize(w.id)}><Minus size={13}/></button><button aria-label="Maximize" onClick={()=>{setWindows(old=>old.map(t=>t.id===w.id?{...t,x:8,y:8}:t))}}><Maximize2 size={12}/></button><button className="xp-close" aria-label="Close" onClick={()=>close(w.id)}><X size={14}/></button></div></div>
-      <div className="xp-menubar">File &nbsp;&nbsp; Edit &nbsp;&nbsp; View &nbsp;&nbsp; Favorites &nbsp;&nbsp; Help</div>
-      <div className="xp-windowbody">{renderContent(w.id)}</div>
-      <div className="xp-status">● Ready &nbsp; | &nbsp; Praveen OS — XP Edition</div>
-    </section>)}
-    <div className="xp-taskbar">
-      <button className="xp-start" aria-expanded={menu} onClick={e=>{e.stopPropagation();setMenu(v=>!v)}}><span className="xp-logo">⊞</span> start</button>
-      <div className="xp-running">{windows.map(w=><button key={w.id} onClick={()=>toggle(w.id)}>{icon[w.id]} {titles[w.id].split(' — ')[0]}</button>)}</div>
-      <div className="xp-tray">● &nbsp; {clock}</div>
-    </div>
-    {menu&&<div className="xp-startmenu" onClick={e=>e.stopPropagation()}>
-      <div className="xp-starthead"><span className="xp-avatar">P</span><b>Praveen Kumar</b></div>
-      <div className="xp-menuitems">{(['about','projects','skills','3d','connect'] as WindowId[]).map(id=><button key={id} onClick={()=>open(id)}><span>{icon[id]}</span>{titles[id]}</button>)}</div>
-      <div className="xp-startfoot"><button onClick={()=>{setWindows([]);setMenu(false)}}><Power size={16}/> Close all windows</button><button onClick={()=>{setWindows([{id:'about',x:120,y:66,minimized:false,z:1}]);setMenu(false)}}><RotateCcw size={16}/> Restart layout</button></div>
-    </div>}
-    <div className="xp-desktop-credit">Praveen OS · An unofficial Windows XP-inspired developer experience</div>
-  </div>;
+function AILab(){
+ const stages=['User input','Preparation','Retrieval','Generation','Evaluation','Response'];
+ const [stage,setStage]=useState(0);
+ return <div className="xp-lab"><div className="xp-section-label">DEMONSTRATION / NO LIVE MODEL CONNECTED</div><h2>Agentic AI Pipeline</h2><p>Explore a simplified RAG workflow. The diagram is an educational simulation, not a real inference service.</p>
+ <div className="xp-lab-track">{stages.map((s,i)=><button key={s} onClick={()=>setStage(i)} className={stage===i?'selected':''} aria-pressed={stage===i}><span>{String(i+1).padStart(2,'0')}</span>{s}</button>)}</div>
+ <div className="xp-lab-info"><b>{stages[stage]}</b><p>{[
+ 'A user submits a question or task to an AI application.',
+ 'Input validation, safety checks, and context preparation occur.',
+ 'Relevant documents can be retrieved from indexed knowledge.',
+ 'The model generates a response using instructions and grounded context.',
+ 'Automated checks or human review can assess the output.',
+ 'The system returns a response along with supporting context where appropriate.'
+ ][stage]}</p></div>
+ <div className="xp-actions"><button onClick={()=>setStage((stage+1)%stages.length)}>Next stage →</button><button onClick={()=>setStage(0)}>Restart simulation</button></div></div>;
+}
+function Terminal({open,theme,setTheme}:{open:(id:WindowId)=>void;theme:Theme;setTheme:(theme:Theme)=>void}){
+ const [lines,setLines]=useState<string[]>(['Praveen OS [Version 2.0]','Type help for available commands.']);
+ const [command,setCommand]=useState('');
+ const end=useRef<HTMLDivElement>(null);
+ useEffect(()=>{end.current?.scrollIntoView({block:'nearest'})},[lines]);
+ const run=(value:string)=>{
+  const cmd=value.trim();if(!cmd)return;
+  if(cmd.toLowerCase()==='clear'){setLines([]);setCommand('');return}
+  let result='';
+  const lower=cmd.toLowerCase();
+  if(lower==='help')result='Commands: help, about, projects, skills, github, contact, theme, theme luna|olive|silver|dark, open projects, open ai-lab, open settings, clear';
+  else if(lower==='about')result='S Praveen Kumar · AI Systems Engineer in the Making · Chennai.';
+  else if(lower==='projects'){open('projects');result='Opening My Documents…'}
+  else if(lower==='skills'){open('skills');result='Opening Developer Tools…'}
+  else if(lower==='contact'){open('contact');result='Opening Network Connections…'}
+  else if(lower==='github')result='GitHub: https://github.com/praveeneyyy';
+  else if(lower==='theme')result='Current theme: '+theme+'. Available: '+themes.join(', ');
+  else if(lower.startsWith('theme ')&&themes.includes(lower.slice(6) as Theme)){setTheme(lower.slice(6) as Theme);result='Theme updated to '+lower.slice(6);}
+  else if(lower.startsWith('open ')){const target=lower.slice(5);if(target==='ai-lab'||target==='projects'||target==='settings'){open(target as WindowId);result='Opening '+target+'…'}else result='Unknown application. Try open projects.';}
+  else result='Unrecognized command. Type help. No system shell commands are executed.';
+  setLines(old=>[...old,'C:\\PRAVEEN> '+cmd,result]);setCommand('');
+ };
+ return <div className="xp-terminal"><div className="xp-terminal-lines" role="log" aria-live="polite">{lines.map((line,i)=><div key={i}>{line}</div>)}<div ref={end}/></div><form onSubmit={e=>{e.preventDefault();run(command)}}><label htmlFor="terminal-command">C:\PRAVEEN&gt;</label><input id="terminal-command" autoComplete="off" spellCheck={false} value={command} onChange={e=>setCommand(e.target.value)} aria-label="Command prompt"/><button type="submit">Run</button></form></div>;
+}
+export const App:React.FC=()=>{
+ const [windows,setWindows]=useState<WindowState[]>([{id:'about',x:124,y:66,z:1,minimized:false,maximized:false}]);
+ const [top,setTop]=useState(2);const [menu,setMenu]=useState(false);const [selectedProject,setSelectedProject]=useState<Project|null>(null);
+ const [theme,setTheme]=useState<Theme>(()=>stored('theme','luna'));
+ const [quality,setQuality]=useState<Quality>(()=>stored('quality','medium'));
+ const [paused,setPaused]=useState(()=>stored('paused',false));
+ const [autoRotate,setAutoRotate]=useState(()=>stored('rotation',true));
+ const [reducedMotion,setReducedMotion]=useState(()=>stored('reduced-motion',typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches));
+ const [clock,setClock]=useState(()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+ const [intro,setIntro]=useState(false);
+ useEffect(()=>{const interval=setInterval(()=>setClock(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})),30000);return()=>clearInterval(interval)},[]);
+ useEffect(()=>{for(const [k,v] of Object.entries({theme,quality,paused,rotation:autoRotate,'reduced-motion':reducedMotion})){try{localStorage.setItem('praveen-os-'+k,JSON.stringify(v))}catch{}}},[theme,quality,paused,autoRotate,reducedMotion]);
+ const open=useCallback((id:WindowId)=>{
+  setWindows(old=>old.some(w=>w.id===id)?old.map(w=>w.id===id?{...w,z:top,minimized:false}:w):[...old,{id,x:Math.min(116+old.length*31,260),y:Math.min(62+old.length*24,175),z:top,minimized:false,maximized:false}]);
+  setTop(t=>t+1);setMenu(false);
+ },[top]);
+ const focus=(id:WindowId)=>{setWindows(old=>old.map(w=>w.id===id?{...w,z:top}:w));setTop(n=>n+1)};
+ const close=(id:WindowId)=>setWindows(old=>old.filter(w=>w.id!==id));
+ const minimize=(id:WindowId)=>setWindows(old=>old.map(w=>w.id===id?{...w,minimized:true}:w));
+ const toggleTask=(id:WindowId)=>{const w=windows.find(w=>w.id===id);if(!w||w.minimized)open(id);else if(w.z===Math.max(...windows.filter(v=>!v.minimized).map(v=>v.z)))minimize(id);else focus(id)};
+ const maximize=(id:WindowId)=>setWindows(old=>old.map(w=>w.id===id?{...w,maximized:!w.maximized}:w));
+ const drag=(e:React.PointerEvent<HTMLDivElement>,id:WindowId)=>{if(e.button!==0||(e.target as HTMLElement).closest('button'))return;const w=windows.find(v=>v.id===id);if(!w||w.maximized||innerWidth<760)return;focus(id);
+ const sx=e.clientX,sy=e.clientY;const move=(v:PointerEvent)=>setWindows(old=>old.map(item=>item.id===id?{...item,x:Math.min(Math.max(w.x+v.clientX-sx,0),innerWidth-100),y:Math.min(Math.max(w.y+v.clientY-sy,0),innerHeight-110)}:item));
+ const end=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end)};window.addEventListener('pointermove',move);window.addEventListener('pointerup',end)};
+ useEffect(()=>{const keyboard=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMenu(false);setSelectedProject(null)}if((e.ctrlKey||e.metaKey)&&e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();open('projects')}};window.addEventListener('keydown',keyboard);return()=>window.removeEventListener('keydown',keyboard)},[open]);
+ const sceneProps={quality,paused,autoRotate,reducedMotion};
+ function display(id:WindowId){
+ if(id==='about')return <div className="xp-about"><span className="xp-section-label">WELCOME TO PRAVEEN OS 2.0</span><h1>S Praveen Kumar</h1><p className="xp-subtitle">AI Systems Engineer in the Making · Backend Architect · Infrastructure Thinker</p><p>Computer Science & Engineering (2024–2028), Sathyabama Institute of Science and Technology, Chennai.</p><p>I work across intelligent agents, computer vision, backend systems and immersive interfaces. This desktop is a portfolio experiment designed to make engineering projects enjoyable to explore.</p><p><strong>Community:</strong> Cluster Coordinator, Microsoft Club — SIST.</p><div className="xp-actions"><button onClick={()=>open('projects')}>Explore selected projects</button><button onClick={()=>open('three')}>Open 3D Explorer</button></div></div>;
+ if(id==='projects')return <ProjectExplorer onSelect={setSelectedProject}/>;
+ if(id==='ai-lab')return <AILab/>;
+ if(id==='three')return <div className="xp-3d-content"><div className="xp-section-label">REAL-TIME 3D VIEWPORT</div><p>Rotate and inspect a stylized interactive object. Select individual projects in My Documents for unique representations.</p><Suspense fallback={<div className="scene-unavailable">Loading 3D scene…</div>}><ThreeScene {...sceneProps}/></Suspense><button onClick={()=>open('projects')}>Browse project artifacts →</button></div>;
+ if(id==='skills')return <div className="xp-settingslist">{[['Programming','Python · Java · C · JavaScript · TypeScript'],['AI & ML','PyTorch · scikit-learn · TensorFlow · LangGraph · RAG'],['Frontend','React · Next.js · Tailwind CSS · Three.js'],['Backend','FastAPI · Flask · Node.js · Express · Spring Boot'],['Data & Infrastructure','MongoDB · PostgreSQL · Docker · Linux · Vercel']].map(([key,value])=><div className="xp-setting" key={key}><span>⚙️</span><div><b>{key}</b><small>{value}</small></div></div>)}</div>;
+ if(id==='activity')return <div className="xp-activity"><h2>Public GitHub Activity</h2><p>Explore public code, contribution history and selected projects.</p><img loading="lazy" src="https://raw.githubusercontent.com/praveeneyyy/praveeneyyy/output/github-contribution-grid-snake.svg" alt="GitHub contribution history animation" onError={e=>{e.currentTarget.style.display='none'}}/><div className="xp-actions">{link('https://github.com/praveeneyyy?tab=repositories','Public repositories')}{link('https://github.com/praveeneyyy','GitHub profile')}</div><small>Activity animation is generated externally; unavailable graphics are hidden. No private activity is shown.</small></div>;
+ if(id==='contact')return <div className="xp-contact"><h2>Network Connections</h2><p>Interested in collaborating on AI, backend infrastructure or thoughtful software?</p>{[[<Github size={19}/>, 'GitHub','https://github.com/praveeneyyy'],[<Linkedin size={19}/>,'LinkedIn','https://linkedin.com/in/praveenkumar2212'],[<Mail size={19}/>,'Email','mailto:praveensky2006@gmail.com']].map(([symbol,title,url])=><a key={title as string} href={url as string} target="_blank" rel="noopener noreferrer">{symbol}<span>{title}</span><ExternalLink size={14}/></a>)}</div>;
+ if(id==='terminal')return <Terminal open={open} theme={theme} setTheme={setTheme}/>;
+ if(id==='settings')return <div className="xp-preferences"><h2>Display Properties</h2><label>Desktop theme<select value={theme} onChange={e=>setTheme(e.target.value as Theme)}>{themes.map(t=><option value={t} key={t}>{t==='luna'?'XP Luna Blue':t==='olive'?'XP Olive Green':t==='silver'?'XP Silver':'Accessible Dark'}</option>)}</select></label><label>3D graphics quality<select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>{['low','medium','high'].map(t=><option key={t}>{t}</option>)}</select></label><label className="xp-switch"><input type="checkbox" checked={!paused} onChange={e=>setPaused(!e.target.checked)}/> 3D animation enabled</label><label className="xp-switch"><input type="checkbox" checked={autoRotate} onChange={e=>setAutoRotate(e.target.checked)}/> Auto-rotate objects</label><label className="xp-switch"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/> Reduce motion</label><div className="xp-actions"><button onClick={()=>{setTheme('luna');setQuality('medium');setPaused(false);setAutoRotate(true);setReducedMotion(false)}}>Restore defaults</button></div></div>;
+ return <div className="xp-recycle"><h2>Recycle Bin — Explorations</h2><p>This is a non-destructive archive concept. No GitHub files or repositories can be deleted here.</p><p>Browse experiments and earlier work through the full repository list.</p>{link('https://github.com/praveeneyyy?tab=repositories','View public project archive')}</div>;
+ }
+ return <div className={'xp-desktop xp-theme-'+theme+(reducedMotion?' xp-motion-off':'')} onClick={()=>menu&&setMenu(false)}>
+ <div className="xp-cloud cloud-a"/><div className="xp-cloud cloud-b"/><div className="xp-hill hill-back"/><div className="xp-hill hill-front"/>
+ <div className="xp-shortcuts">{allWindows.map(id=><button key={id} onDoubleClick={()=>open(id)} onClick={()=>open(id)} aria-label={'Open '+names[id]} className="xp-shortcut"><span aria-hidden="true">{icons[id]}</span><small>{id==='about'?'My Computer':id==='projects'?'My Documents':id==='three'?'3D Explorer':id==='skills'?'Control Panel':id==='activity'?'GitHub Activity':id==='ai-lab'?'AI Laboratory':id==='contact'?'Network':id==='terminal'?'Terminal':id==='settings'?'Settings':'Recycle Bin'}</small></button>)}</div>
+ {windows.filter(w=>!w.minimized).map(w=><section key={w.id} role="dialog" aria-label={names[w.id]} className={'xp-window'+(w.maximized?' is-maximized':'')} style={w.maximized?{zIndex:w.z}:{left:w.x,top:w.y,zIndex:w.z}} onPointerDown={()=>{if(w.z!==top-1)focus(w.id)}}>
+ <div className="xp-titlebar" onPointerDown={e=>drag(e,w.id)} onDoubleClick={()=>maximize(w.id)}><span>{icons[w.id]} {names[w.id]}</span><div className="xp-windowcontrols"><button onClick={()=>minimize(w.id)} aria-label={'Minimize '+names[w.id]}><Minus size={13}/></button><button onClick={()=>maximize(w.id)} aria-label={'Maximize or restore '+names[w.id]}><Maximize2 size={12}/></button><button className="xp-close" onClick={()=>close(w.id)} aria-label={'Close '+names[w.id]}><X size={14}/></button></div></div>
+ <div className="xp-menubar">Praveen OS <span className="xp-menubar-right">{w.id==='projects'?'Project Explorer':w.id==='three'?'3D Viewer':'Application'}</span></div>
+ <div className="xp-windowbody">{display(w.id)}</div><div className="xp-status">Ready <span>Praveen OS 2.0</span></div></section>)}
+ {selectedProject&&<div className="xp-detail-overlay" role="presentation" onClick={()=>setSelectedProject(null)}><section className="xp-detail-window" role="dialog" aria-modal="true" aria-label={selectedProject.name} onClick={e=>e.stopPropagation()}><div className="xp-titlebar"><span>📂 {selectedProject.name}</span><div className="xp-windowcontrols"><button className="xp-close" onClick={()=>setSelectedProject(null)} aria-label="Close project details"><X size={16}/></button></div></div><div className="xp-windowbody"><ProjectDetail project={selectedProject} sceneProps={sceneProps}/></div></section></div>}
+ <div className="xp-taskbar"><button className="xp-start" aria-label="Start menu" aria-expanded={menu} onClick={e=>{e.stopPropagation();setMenu(v=>!v)}}><span className="xp-logo">⊞</span> start</button><div className="xp-running">{windows.map(w=><button key={w.id} aria-label={names[w.id]} aria-pressed={!w.minimized&&w.z===Math.max(...windows.filter(t=>!t.minimized).map(t=>t.z))} onClick={()=>toggleTask(w.id)}>{icons[w.id]} {names[w.id].split(' — ')[0]}</button>)}</div><button className="xp-tray" title="Open settings" onClick={()=>open('settings')}><SettingsIcon size={14}/> {clock}</button></div>
+ {menu&&<div className="xp-startmenu" onClick={e=>e.stopPropagation()}><div className="xp-starthead"><span className="xp-avatar">P</span><b>S Praveen Kumar</b></div><div className="xp-menuitems">{allWindows.map(id=><button key={id} onClick={()=>open(id)}><span>{icons[id]}</span>{names[id]}</button>)}</div><div className="xp-startfoot"><button onClick={()=>{setWindows([]);setMenu(false)}}><Power size={15}/> Close windows</button><button onClick={()=>{setWindows([{id:'about',x:124,y:66,z:1,minimized:false,maximized:false}]);setMenu(false);setSelectedProject(null)}}><RotateCcw size={15}/> Reset desktop</button></div></div>}
+ <span className="xp-desktop-credit">Unofficial Windows XP-inspired portfolio · Click an icon to explore</span>
+ </div>;
 };

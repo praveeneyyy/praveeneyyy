@@ -1,295 +1,123 @@
-import React, { useState } from 'react';
-import { HeroScene } from './components/HeroScene';
-import { NeuralStructure } from './components/NeuralStructure';
-import { FooterScene } from './components/FooterScene';
+import React, { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Float, OrbitControls } from '@react-three/drei';
-import { 
-  ExternalLink, 
-  Github, 
-  Linkedin, 
-  Layers, 
-  Cpu, 
-  Terminal, 
-  Sparkles,
-  ArrowUpRight,
-  Code2,
-  Workflow
-} from 'lucide-react';
+import { Float, OrbitControls, Stars } from '@react-three/drei';
+import { Github, Linkedin, Mail, Folder, Monitor, Cpu, X, Minus, Maximize2, ExternalLink, Power, Menu, RotateCcw } from 'lucide-react';
+import { NeuralStructure } from './components/NeuralStructure';
 
-export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'neural' | 'projects'>('overview');
-
-  const projects = [
-    {
-      title: "VIRELO",
-      subtitle: "Universal Media Downloader & Transcode Workstation",
-      desc: "High-fidelity stream extraction with FFmpeg transcoding pipelines across 1,700+ websites.",
-      tags: ["Python 3.12", "FastAPI", "FFmpeg", "TypeScript"],
-      github: "https://github.com/praveeneyyy/virelo"
-    },
-    {
-      title: "Biometric Vision AI Platform",
-      subtitle: "National Missing Persons Identification Workbench",
-      desc: "Air-gapped biometric facial recognition calculating 128-dimensional embeddings for law enforcement.",
-      tags: ["Python", "OpenCV", "Face Recognition", "NumPy"],
-      github: "https://github.com/praveeneyyy/missing-person"
-    },
-    {
-      title: "Clickity Click",
-      subtitle: "Interactive Photobooth Web Application",
-      desc: "Hardware-accelerated browser capture with real-time canvas filters and custom photo strip export.",
-      tags: ["React 19", "Vite", "Framer Motion", "Canvas API"],
-      github: "https://github.com/praveeneyyy/clickity-click"
-    },
-    {
-      title: "JARVIS AI",
-      subtitle: "Conversational Desktop AI Assistant",
-      desc: "Desktop agent combining Google Gemini intelligence with interactive 3D particle audio visualization.",
-      tags: ["Next.js 14", "Electron", "Three.js", "Gemini API"],
-      github: "https://github.com/praveeneyyy/Jarvis-Ai"
-    },
-    {
-      title: "ORION 1.0 Platform",
-      subtitle: "24-Hour National Hackathon Infrastructure",
-      desc: "Official digital infrastructure for Sathyabama Microsoft Club's flagship national hackathon.",
-      tags: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS"],
-      link: "https://orion-sathyabama.vercel.app",
-      github: "https://github.com/praveeneyyy/orion-1.0"
-    },
-    {
-      title: "Touchless Virtual Mouse",
-      subtitle: "Computer Vision Hand Landmark Interface",
-      desc: "Real-time 21-point hand landmark kinematic tracking mapping finger angles to OS navigation.",
-      tags: ["Python", "MediaPipe", "OpenCV", "PyAutoGUI"],
-      github: "https://github.com/praveeneyyy/gesture-controlled-mouse"
-    }
-  ];
-
-  return (
-    <div className="min-h-screen bg-[#080B10] text-[#F5F7FA] font-sans relative selection:bg-[#67E8F9]/20 selection:text-[#67E8F9]">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 noise-bg pointer-events-none opacity-30" />
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-gradient-to-b from-[#67E8F9]/5 via-[#818CF8]/5 to-transparent blur-3xl pointer-events-none" />
-
-      {/* Top Fixed Navigation */}
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#080B10]/80 border-b border-[#202938]">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#67E8F9] shadow-[0_0_12px_#67E8F9]" />
-            <a href="#" className="font-heading font-bold tracking-wider text-sm hover:text-[#67E8F9] transition-colors">
-              PRAVEEN KUMAR <span className="font-mono text-xs text-[#64748B] font-normal">// 3D EXPERIENCE</span>
-            </a>
-          </div>
-
-          <div className="flex items-center space-x-4 text-xs font-mono">
-            <a 
-              href="https://praveeneyyy.vercel.app/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="px-3 py-1.5 rounded-md bg-[#111827] border border-[#202938] hover:border-[#67E8F9]/50 hover:text-[#67E8F9] transition-all flex items-center space-x-1.5"
-            >
-              <span>Portfolio</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-            <a 
-              href="https://github.com/praveeneyyy" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="text-[#9CA3AF] hover:text-[#F5F7FA] transition-colors"
-            >
-              <Github className="w-4 h-4" />
-            </a>
-            <a 
-              href="https://linkedin.com/in/praveenkumar2212" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="text-[#9CA3AF] hover:text-[#818CF8] transition-colors"
-            >
-              <Linkedin className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-10 space-y-16">
-        
-        {/* Hero Section */}
-        <section className="space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#111827] border border-[#202938] text-xs font-mono text-[#67E8F9] mb-3">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>SATHYABAMA AI &amp; ML '28 · SYSTEM ARCHITECT</span>
-              </div>
-              <h1 className="text-4xl md:text-6xl font-heading font-extrabold tracking-tight text-gradient">
-                S PRAVEEN KUMAR
-              </h1>
-              <p className="text-sm md:text-base font-mono text-[#818CF8] tracking-widest mt-1">
-                AI/ML ENGINEER · FULL-STACK DEVELOPER
-              </p>
-            </div>
-            
-            <p className="text-sm text-[#9CA3AF] max-w-md font-sans leading-relaxed">
-              "Building intelligent systems with thoughtful engineering and intentional design."
-            </p>
-          </div>
-
-          {/* 3D Scene Viewport */}
-          <HeroScene />
-        </section>
-
-        {/* Interactive 3D Neural Architecture Explorer */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between border-b border-[#202938] pb-4">
-            <div className="flex items-center space-x-3">
-              <Cpu className="w-5 h-5 text-[#67E8F9]" />
-              <h2 className="text-xl font-heading font-bold text-[#F5F7FA]">
-                3D Neural &amp; Computational Topology
-              </h2>
-            </div>
-            <span className="text-xs font-mono text-[#64748B]">INTERACTIVE TOPOLOGY</span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* 3D Canvas Container */}
-            <div className="lg:col-span-2 h-80 rounded-xl bg-[#0D1117] border border-[#202938] overflow-hidden relative">
-              <div className="absolute top-3 left-3 z-10 text-[10px] font-mono text-[#67E8F9] bg-[#111827]/80 px-2 py-1 rounded border border-[#202938]">
-                AGENTIC &amp; RAG GRAPH TOPOLOGY
-              </div>
-              <Canvas camera={{ position: [0, 0, 4.2], fov: 45 }} dpr={[1, 1.5]}>
-                <ambientLight intensity={0.6} />
-                <pointLight position={[3, 3, 3]} intensity={1.5} color="#67E8F9" />
-                <pointLight position={[-3, -3, -2]} intensity={1.5} color="#818CF8" />
-                <Float speed={1.2} rotationIntensity={0.2} floatIntensity={0.3}>
-                  <NeuralStructure scale={1.1} />
-                </Float>
-                <OrbitControls enableZoom={false} enablePan={false} rotateSpeed={0.5} />
-              </Canvas>
-            </div>
-
-            {/* Architectural Highlights */}
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#0D1117] border border-[#202938]">
-                <h3 className="text-sm font-heading font-semibold text-[#67E8F9] flex items-center space-x-2">
-                  <Workflow className="w-4 h-4" />
-                  <span>Agentic Workflows</span>
-                </h3>
-                <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">
-                  Orchestrating stateful multi-agent systems via LangGraph, integrating iterative self-critique loops and reliable tool execution.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0D1117] border border-[#202938]">
-                <h3 className="text-sm font-heading font-semibold text-[#818CF8] flex items-center space-x-2">
-                  <Layers className="w-4 h-4" />
-                  <span>Vector &amp; RAG Pipelines</span>
-                </h3>
-                <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">
-                  High-precision dense vector retrieval with Pinecone and FAISS, utilizing hybrid lexical-semantic chunking for verifiable provenance.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0D1117] border border-[#202938]">
-                <h3 className="text-sm font-heading font-semibold text-[#A78BFA] flex items-center space-x-2">
-                  <Code2 className="w-4 h-4" />
-                  <span>Full-Stack Backends</span>
-                </h3>
-                <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">
-                  Asynchronous REST microservices with FastAPI, Next.js, and Docker for scalable, zero-latency inference delivery.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Selected Projects Showcase */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between border-b border-[#202938] pb-4">
-            <div className="flex items-center space-x-3">
-              <Terminal className="w-5 h-5 text-[#818CF8]" />
-              <h2 className="text-xl font-heading font-bold text-[#F5F7FA]">
-                Featured Production Systems
-              </h2>
-            </div>
-            <span className="text-xs font-mono text-[#64748B]">VERIFIED CODEBASES</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {projects.map((p, idx) => (
-              <div 
-                key={idx}
-                className="p-6 rounded-xl bg-[#0D1117] border border-[#202938] hover:border-[#67E8F9]/50 transition-all duration-300 flex flex-col justify-between space-y-4 group"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-[#64748B]">SYSTEM // 0{idx + 1}</span>
-                    <div className="flex items-center space-x-2">
-                      {p.link && (
-                        <a 
-                          href={p.link} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-[#67E8F9] hover:underline text-xs font-mono flex items-center space-x-1"
-                        >
-                          <span>Live</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      <a 
-                        href={p.github} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-[#9CA3AF] hover:text-[#F5F7FA] transition-colors"
-                      >
-                        <Github className="w-4 h-4" />
-                      </a>
-                    </div>
-                  </div>
-
-                  <h3 className="text-lg font-heading font-bold text-[#F5F7FA] mt-2 group-hover:text-[#67E8F9] transition-colors">
-                    {p.title}
-                  </h3>
-                  <p className="text-xs font-mono text-[#818CF8] mt-0.5">
-                    {p.subtitle}
-                  </p>
-                  <p className="text-xs text-[#9CA3AF] mt-3 leading-relaxed">
-                    {p.desc}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#202938]">
-                  {p.tags.map((t, tidx) => (
-                    <span 
-                      key={tidx}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#111827] text-[#9CA3AF] border border-[#202938]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Footer with 3D Artifact */}
-        <footer className="space-y-6 pt-10 border-t border-[#202938]">
-          <FooterScene />
-          
-          <div className="flex flex-col md:flex-row items-center justify-between text-xs text-[#64748B] font-mono gap-4">
-            <div>
-              PRAVEEN KUMAR · CHENNAI, INDIA · 2026
-            </div>
-            <div>
-              ENGINEERING INTELLIGENT SYSTEMS · THOUGHTFUL DESIGN
-            </div>
-          </div>
-        </footer>
-
-      </main>
-    </div>
-  );
+type WindowId = 'about' | 'projects' | 'skills' | '3d' | 'connect';
+type WindowState = { id: WindowId; x: number; y: number; minimized: boolean; z: number };
+const links = [
+  { title: 'VIRELO', category: 'Media engineering', href: 'https://github.com/praveeneyyy/virelo' },
+  { title: 'Missing Person AI', category: 'Computer vision', href: 'https://github.com/praveeneyyy/missing-person' },
+  { title: 'Clickity Click', category: 'Interactive photobooth', href: 'https://github.com/praveeneyyy/clickity-click' },
+  { title: 'JARVIS AI', category: 'Assistant experiments', href: 'https://github.com/praveeneyyy/Jarvis-Ai' },
+  { title: 'ORION 1.0', category: 'Hackathon platform', href: 'https://github.com/praveeneyyy/orion-1.0' },
+  { title: 'Gesture Mouse', category: 'Hands-free input', href: 'https://github.com/praveeneyyy/gesture-controlled-mouse' }
+];
+const titles: Record<WindowId,string> = {
+  about: 'My Computer — About Praveen',
+  projects: 'My Documents — Projects',
+  skills: 'Control Panel — Developer Tools',
+  '3d': '3D Explorer — Interactive Objects',
+  connect: 'Network Connections — Contact'
 };
-
+function XPObjects() {
+  return <>
+    <ambientLight intensity={1.15}/>
+    <directionalLight position={[5,7,5]} intensity={2.4} color="#fff6d8"/>
+    <pointLight position={[-4,2,2]} color="#6abeff" intensity={2.0}/>
+    <Stars radius={50} depth={40} count={110} factor={1.5} fade speed={0.3}/>
+    <Float speed={1.1} rotationIntensity={0.5} floatIntensity={0.55}>
+      <mesh position={[-1.15,0,0]} rotation={[0.3,0.4,0.1]}>
+        <boxGeometry args={[1.35,1.35,1.35]}/>
+        <meshPhysicalMaterial color="#1688f5" metalness={0.2} roughness={0.16} clearcoat={1}/>
+      </mesh>
+      <mesh position={[-1.15,0,0]} scale={1.015}>
+        <boxGeometry args={[1.35,1.35,1.35]}/>
+        <meshBasicMaterial color="#b2f4ff" wireframe transparent opacity={0.35}/>
+      </mesh>
+    </Float>
+    <Float speed={1.5} rotationIntensity={0.7} floatIntensity={0.5}>
+      <mesh position={[1.05,0.35,0.2]} rotation={[0.4,0,0.2]}>
+        <icosahedronGeometry args={[0.92,0]}/>
+        <meshPhysicalMaterial color="#43c45b" roughness={0.18} metalness={0.22} clearcoat={1}/>
+      </mesh>
+    </Float>
+    <Float speed={1.2} rotationIntensity={0.6} floatIntensity={0.6}>
+      <mesh position={[0.15,-1.1,0.8]} rotation={[0.4,0.2,0]}>
+        <torusGeometry args={[0.58,0.19,24,70]}/>
+        <meshStandardMaterial color="#f7a335" metalness={0.55} roughness={0.18}/>
+      </mesh>
+    </Float>
+    <OrbitControls makeDefault enablePan={false} minDistance={3} maxDistance={8} autoRotate autoRotateSpeed={0.55}/>
+  </>;
+}
+function Scene({style}: {style?:React.CSSProperties}) {
+  return <div style={style} className="xp-three">
+    <Suspense fallback={<span className="scene-fallback">Loading 3D objects…</span>}>
+      <Canvas dpr={[1,1.5]} camera={{position:[0,0,5.5],fov:45}} gl={{antialias:true}}>
+        <XPObjects/>
+      </Canvas>
+    </Suspense>
+    <span className="scene-hint">Drag to rotate · Scroll to zoom</span>
+  </div>;
+}
+const icon: Record<WindowId,string> = {about:'💻',projects:'📁',skills:'⚙️','3d':'🧊',connect:'🌐'};
+export const App:React.FC = () => {
+  const [windows,setWindows] = useState<WindowState[]>([{id:'about',x:120,y:66,minimized:false,z:1}]);
+  const [menu,setMenu] = useState(false);
+  const [nextZ,setNextZ] = useState(2);
+  const [clock,setClock] = useState(() => new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+  React.useEffect(()=>{const t=window.setInterval(()=>setClock(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})),30000);return()=>window.clearInterval(t)},[]);
+  const open=(id:WindowId)=>{
+    setWindows(old=>old.some(w=>w.id===id)?old.map(w=>w.id===id?{...w,minimized:false,z:nextZ}:w):[...old,{id,x:Math.min(70+old.length*34,240),y:Math.min(52+old.length*28,155),minimized:false,z:nextZ}]);
+    setNextZ(n=>n+1);setMenu(false);
+  };
+  const focus=(id:WindowId)=>{setWindows(old=>old.map(w=>w.id===id?{...w,z:nextZ}:w));setNextZ(n=>n+1)};
+  const close=(id:WindowId)=>setWindows(old=>old.filter(w=>w.id!==id));
+  const minimize=(id:WindowId)=>setWindows(old=>old.map(w=>w.id===id?{...w,minimized:true}:w));
+  const toggle=(id:WindowId)=>{const w=windows.find(w=>w.id===id);if(!w||w.minimized)open(id);else focus(id)};
+  const startDrag=(e:React.PointerEvent<HTMLDivElement>,id:WindowId)=>{
+    if((e.target as HTMLElement).closest('button'))return;
+    const w=windows.find(w=>w.id===id);if(!w)return;
+    focus(id);
+    const sx=e.clientX,sy=e.clientY,ox=w.x,oy=w.y;
+    const move=(ev:PointerEvent)=>setWindows(old=>old.map(item=>item.id===id?{...item,x:Math.max(0,Math.min(ox+ev.clientX-sx,window.innerWidth-80)),y:Math.max(0,Math.min(oy+ev.clientY-sy,window.innerHeight-110))}:item));
+    const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)};
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);
+  };
+  function renderContent(id:WindowId){
+    switch(id){
+      case 'about':return <div className="xp-about"><div className="xp-infoheading">Welcome to Praveen OS</div><h1>S Praveen Kumar</h1><p className="xp-subtitle">AI Systems Engineer in the Making · Backend Architect · Infrastructure Thinker</p><p>Computer Science & Engineering student (2024–2028) at Sathyabama Institute of Science and Technology, Chennai.</p><p>I build AI agents, backend systems, computer-vision tools and interactive products, with an emphasis on useful software and thoughtful design.</p><p><strong>Community:</strong> Cluster Coordinator, Microsoft Club — SIST.</p><div className="xp-actions"><button onClick={()=>open('projects')}>📁 View projects</button><button onClick={()=>open('3d')}>🧊 3D Explorer</button></div></div>;
+      case 'projects':return <div className="xp-files">{links.map((p,i)=><a key={p.href} className="xp-file" href={p.href} target="_blank" rel="noopener noreferrer"><span className="file-icon">{['📀','🔎','📷','🤖','🚀','🖱️'][i]}</span><span><b>{p.title}</b><small>{p.category}</small></span><ExternalLink size={15}/></a>)}</div>;
+      case 'skills':return <div className="xp-settings">{[['Programming','Python, Java, C, JavaScript, TypeScript'],['AI & ML','PyTorch, TensorFlow, OpenCV, LangChain, LangGraph, RAG'],['Frontend','React, Next.js, Tailwind, Three.js'],['Backend','FastAPI, Flask, Node.js, Express'],['Data & Cloud','PostgreSQL, MongoDB, Docker, Vercel']].map(([k,v])=><div className="xp-setting" key={k}><div className="setting-gear">⚙</div><span><b>{k}</b><small>{v}</small></span></div>)}</div>;
+      case '3d':return <div className="xp-explorer"><p>Interactive 3D desktop toys built with React Three Fiber. Drag to rotate, scroll to zoom.</p><Scene style={{height:320}}/><div className="xp-actions"><button onClick={()=>open('projects')}>Explore engineering projects</button></div></div>;
+      case 'connect':return <div className="xp-connect"><h2>Network Connections</h2><p>Explore my work or start a conversation.</p><a href="https://github.com/praveeneyyy" target="_blank" rel="noopener noreferrer"><Github size={20}/> GitHub ↗</a><a href="https://linkedin.com/in/praveenkumar2212" target="_blank" rel="noopener noreferrer"><Linkedin size={20}/> LinkedIn ↗</a><a href="mailto:praveensky2006@gmail.com"><Mail size={20}/> Email ↗</a></div>;
+    }
+  }
+  return <div className="xp-desktop" onClick={()=>menu&&setMenu(false)}>
+    <div className="xp-cloud cloud-a"/><div className="xp-cloud cloud-b"/>
+    <div className="xp-hill hill-back"/><div className="xp-hill hill-front"/>
+    <div className="xp-shortcuts">
+      {(['about','projects','skills','3d','connect'] as WindowId[]).map(id=><button key={id} className="xp-shortcut" onDoubleClick={()=>open(id)} onClick={()=>open(id)}><span>{icon[id]}</span><small>{id==='about'?'My Computer':id==='projects'?'My Documents':id==='skills'?'Control Panel':id==='3d'?'3D Explorer':'Network'}</small></button>)}
+    </div>
+    <div className="xp-floating-scene" aria-hidden="true"><Scene/></div>
+    {windows.filter(w=>!w.minimized).map(w=><section key={w.id} className="xp-window" style={{left:w.x,top:w.y,zIndex:w.z}} onPointerDown={()=>focus(w.id)} aria-label={titles[w.id]}>
+      <div className="xp-titlebar" onPointerDown={e=>startDrag(e,w.id)}><span>{icon[w.id]} {titles[w.id]}</span><div className="xp-windowcontrols"><button aria-label="Minimize" onClick={()=>minimize(w.id)}><Minus size={13}/></button><button aria-label="Maximize" onClick={()=>{setWindows(old=>old.map(t=>t.id===w.id?{...t,x:8,y:8}:t))}}><Maximize2 size={12}/></button><button className="xp-close" aria-label="Close" onClick={()=>close(w.id)}><X size={14}/></button></div></div>
+      <div className="xp-menubar">File &nbsp;&nbsp; Edit &nbsp;&nbsp; View &nbsp;&nbsp; Favorites &nbsp;&nbsp; Help</div>
+      <div className="xp-windowbody">{renderContent(w.id)}</div>
+      <div className="xp-status">● Ready &nbsp; | &nbsp; Praveen OS — XP Edition</div>
+    </section>)}
+    <div className="xp-taskbar">
+      <button className="xp-start" aria-expanded={menu} onClick={e=>{e.stopPropagation();setMenu(v=>!v)}}><span className="xp-logo">⊞</span> start</button>
+      <div className="xp-running">{windows.map(w=><button key={w.id} onClick={()=>toggle(w.id)}>{icon[w.id]} {titles[w.id].split(' — ')[0]}</button>)}</div>
+      <div className="xp-tray">● &nbsp; {clock}</div>
+    </div>
+    {menu&&<div className="xp-startmenu" onClick={e=>e.stopPropagation()}>
+      <div className="xp-starthead"><span className="xp-avatar">P</span><b>Praveen Kumar</b></div>
+      <div className="xp-menuitems">{(['about','projects','skills','3d','connect'] as WindowId[]).map(id=><button key={id} onClick={()=>open(id)}><span>{icon[id]}</span>{titles[id]}</button>)}</div>
+      <div className="xp-startfoot"><button onClick={()=>{setWindows([]);setMenu(false)}}><Power size={16}/> Close all windows</button><button onClick={()=>{setWindows([{id:'about',x:120,y:66,minimized:false,z:1}]);setMenu(false)}}><RotateCcw size={16}/> Restart layout</button></div>
+    </div>}
+    <div className="xp-desktop-credit">Praveen OS · An unofficial Windows XP-inspired developer experience</div>
+  </div>;
+};
